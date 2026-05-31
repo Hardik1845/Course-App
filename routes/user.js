@@ -4,18 +4,46 @@ import jwt from "jsonwebtoken"
 import { purchaseModel, userModel } from "../db.js";
 import { USER_SECRET } from "../config.js";
 import { userMiddleware } from "../middlewares/user.js";
+import {z} from "zod";
 
 
 export const userRouter = Router();
 
     userRouter.post("/signup",async (req,res)=>{
-        
+
+        const passwordSchema = z.string()
+    .min(6, { message: "Password must be at least 6 characters long" })
+    .max(12, { message: "Password cannot exceed 12 characters" })
+    .regex(/[A-Z]/, { message: "Password must contain at least one uppercase letter" })
+    .regex(/[a-z]/, { message: "Password must contain at least one lowercase letter" })
+    .regex(/\d/, { message: "Password must contain at least one number" })
+    .regex(/[\W_]/, { message: "Password must contain at least one special character" });
+        const requiredBody =z.object({
+            email:z.string().max(50).email(),
+            password:passwordSchema,
+            name:z.string().min(3).max(50)
+        })
+        const safelyParsed = requiredBody.safeParse(req.body);
+      
+        if(!safelyParsed.success){
+              const issues = [];
+        const errorIssues = safelyParsed.error.issues
+        for(let i=0;i<errorIssues.length;i++){
+            issues.push({message:safelyParsed.error.issues[i].message})
+
+        }
+       
+            return res.json({
+                message:"Data sent not in correct format ",
+               error:issues
+            })
+        }
         const{name,email,password}= req.body;
         console.log(req.body);
        const user =  await userModel.create({
             email:email,
             password:password,
-            admin:name
+            username:name
         })
 
 
@@ -67,7 +95,8 @@ if(response.length==0){
     })
 }else{
     res.json({
-        "message":"Purchases data"
+        "message":"Purchases data",
+        purchases:response
     })
 }
 

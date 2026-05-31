@@ -35,6 +35,7 @@ adminRouter.post("/signin",async(req,res)=>{
    
            },ADMIN_SECRET)
            res.status(200).json({
+            message:"Valid admin, Access granted",
                token:token
            })
            }
@@ -86,7 +87,7 @@ adminRouter.put("/course",adminMiddleware,async(req,res)=>{
 
 })
 
-adminRouter.get("/course/bulk",adminMiddleware,async(req,res)=>{
+adminRouter.get("/bulk",adminMiddleware,async(req,res)=>{
     const adminId = req.adminId;
     console.log(adminId)
     const courses = await courseModel.find({

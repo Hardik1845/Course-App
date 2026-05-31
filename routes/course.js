@@ -1,6 +1,6 @@
 
 import { Router } from "express"
-import { purchaseModel } from "../db.js";
+import { courseModel, purchaseModel } from "../db.js";
 export const courseRouter = Router();
 
 
@@ -17,7 +17,11 @@ res.status(200).json({
 })
 })
 
-courseRouter.get("/preview",(req,res)=>{
+courseRouter.get("/preview",async(req,res)=>{
+   const courses =  await courseModel.find()
+   res.json({
+    courses:courses
+   })
 
 })
 
